@@ -148,9 +148,80 @@ fn authorized(headers: &axum::http::HeaderMap, key: &str) -> bool {
             .get("origin")
             .is_none_or(|o| o.to_str().ok().and_then(|s| s.strip_prefix("http://")) == Some(host))
 }
+#[derive(Deserialize)]
+struct AsrPack {
+    language: String,
+    #[serde(default)]
+    download: bool,
+}
+async fn asr_pack(Json(req): Json<AsrPack>) -> Response {
+    job(move || super::asr::models(&req.language, req.download).map(Json)).await
+}
+async fn transcription(mut form: axum::extract::Multipart) -> Response {
+    let mut audio = None;
+    let mut model = String::new();
+    let mut language = String::from("zh");
+    let mut format = String::from("json");
+    let bad = |msg: &str| error(StatusCode::BAD_REQUEST, msg);
+    loop {
+        let field = match form.next_field().await {
+            Ok(Some(f)) => f,
+            Ok(None) => break,
+            Err(e) => return error(e.status(), &e.body_text()),
+        };
+        let name = field.name().unwrap_or_default().to_owned();
+        let bytes = match field.bytes().await {
+            Ok(b) => b,
+            Err(e) => return error(e.status(), &e.body_text()),
+        };
+        if name == "file" {
+            if audio.replace(bytes).is_some() {
+                return bad("Only one WAV file is accepted");
+            }
+            continue;
+        }
+        if bytes.len() > 100 {
+            return bad("Invalid parameter length");
+        }
+        let Ok(value) = std::str::from_utf8(&bytes) else {
+            return bad("Expected UTF-8");
+        };
+        match name.as_str() {
+            "language" => language = value.to_owned(),
+            "model" => model = value.to_owned(),
+            "response_format" => format = value.to_owned(),
+            "stream" if value == "false" => (),
+            _ => return bad("Unsupported TinyASR parameter"),
+        }
+    }
+    if model != "tinyasr" {
+        return bad("Use model=tinyasr");
+    }
+    if !matches!(format.as_str(), "json" | "text") {
+        return bad("Use response_format=json or text");
+    }
+    let Some(bytes) = audio else {
+        return bad("Missing WAV file");
+    };
+    job(move || {
+        let wav = super::Wav::decode(&bytes)?;
+        let text = super::asr::transcribe(&language, &wav)?;
+        let mut response = if format == "text" {
+            text.into_response()
+        } else {
+            Json(json!({"text":text})).into_response()
+        };
+        response.headers_mut().insert(
+            "cache-control",
+            axum::http::HeaderValue::from_static("no-store"),
+        );
+        Ok(response)
+    })
+    .await
+}
 async fn catalog() -> Json<serde_json::Value> {
     Json(
-        json!({"object":"list","data":[{"id":"neutts-mini-1","object":"model","owned_by":"neuphonic"}]}),
+        json!({"object":"list","data":[{"id":"neutts-mini-1","object":"model","owned_by":"neuphonic"},{"id":"tinyasr","object":"model","owned_by":"dkaraush"}]}),
     )
 }
 async fn download(Json(d): Json<Download>) -> Response {
@@ -170,6 +241,11 @@ fn routes(key: String) -> Router {
         .layer(DefaultBodyLimit::max(2 * 1024 * 1024));
     Router::new()
         .route("/v1/audio/speech", post(speech))
+        .route(
+            "/v1/audio/transcriptions",
+            post(transcription).layer(DefaultBodyLimit::max(12 * 1024 * 1024)),
+        )
+        .route("/api/asr/models", post(asr_pack))
         .route("/v1/models", get(catalog))
         .route("/api/voices", voices)
         .route("/api/models", post(download))

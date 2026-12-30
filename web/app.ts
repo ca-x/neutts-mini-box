@@ -12,6 +12,8 @@ const tabs = document.querySelectorAll<HTMLButtonElement>("nav button");
 function show(i: number) {
   tabs.forEach((tab, n) => tab.setAttribute("aria-pressed", String(n === i)));
   document.querySelectorAll("section").forEach((s, n) => (s.hidden = n !== i));
+  byId("asrExample").textContent =
+    `curl ${location.origin}/v1/audio/transcriptions -H "Authorization: Bearer $NEUTTS_API_KEY" -F file=@speech.wav -F model=tinyasr -F language=zh`;
   byId("example").textContent =
     `curl ${location.origin}/v1/audio/speech \\\n  -H "Authorization: Bearer $NEUTTS_API_KEY" \\\n  --json '${JSON.stringify({ model: "neutts-mini-1", voice: voice.value || "wei", input: "你好", response_format: "wav" })}' -o speech.wav`;
 }
@@ -147,12 +149,18 @@ async function record() {
     mic.getTracks().forEach((track) => track.stop());
   }
 }
+input("autoText").onchange = () => {
+  input("transcript").disabled = input("autoText").checked;
+};
 byId("record").onclick = () =>
   run(async () => {
     const name = input("name").value,
-      text = input("transcript").value,
+      text = input("autoText").checked ? "" : input("transcript").value,
       language = select("lang").value;
-    if (!/^[a-zA-Z0-9_-]{1,48}$/.test(name) || !text.trim())
+    if (
+      !/^[a-zA-Z0-9_-]{1,48}$/.test(name) ||
+      (!input("autoText").checked && !text.trim())
+    )
       throw Error(t("请检查名称和原文", "Check voice ID and transcript"));
     audio.pause();
     const pcm = await record();
@@ -162,9 +170,14 @@ byId("record").onclick = () =>
     voice.value = name;
     show(0);
   });
-for (const id of ["check", "download"])
+select("asrLanguage").onchange = () => {
+  byId("asrReport").textContent = "";
+};
+for (const id of ["check", "download", "asrCheck", "asrDownload"])
   byId(id).onclick = () =>
     run(async () => {
+      const asr = id.startsWith("asr");
+      select("asrLanguage").disabled = true;
       const timer = setInterval(async () => {
         try {
           const p = await (await request("/api/progress")).json();
@@ -173,18 +186,24 @@ for (const id of ["check", "download"])
       }, 500);
       try {
         const files: { name: string; status: string; bytes: number }[] = await (
-          await request("/api/models", {
-            source: id === "check" ? id : select("source").value,
-            japanese: input("ja").checked,
-          })
+          asr
+            ? await request("/api/asr/models", {
+                language: select("asrLanguage").value,
+                download: id === "asrDownload",
+              })
+            : await request("/api/models", {
+                source: id === "check" ? id : select("source").value,
+                japanese: input("ja").checked,
+              })
         ).json();
-        byId("report").textContent = files
+        byId(asr ? "asrReport" : "report").textContent = files
           .map(
             (f) =>
               `${f.name} · ${(f.bytes / 1048576).toFixed(1)} MB · ${f.status}`,
           )
           .join("\n");
       } finally {
+        select("asrLanguage").disabled = false;
         clearInterval(timer);
       }
     });

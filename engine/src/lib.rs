@@ -9,6 +9,7 @@ use std::{
     path::{Path, PathBuf},
     sync::{Mutex, OnceLock},
 };
+pub mod asr;
 pub mod http;
 
 static JOB: Mutex<()> = Mutex::new(());
@@ -63,6 +64,12 @@ fn root() -> Result<&'static Path> {
             fs::create_dir_all(parent)?;
             let mut temp = tempfile::NamedTempFile::new_in(parent)?;
             std::io::copy(&mut item, &mut temp)?;
+            #[cfg(unix)]
+            if path.ends_with("runtime/neko-tinyasr") {
+                use std::os::unix::fs::PermissionsExt;
+                temp.as_file()
+                    .set_permissions(fs::Permissions::from_mode(0o700))?;
+            }
             temp.persist(path)?;
         }
     }
@@ -147,6 +154,14 @@ pub fn models(action: &str, japanese: bool) -> Result<Value> {
     })
 }
 pub fn create(name: &str, lang: &str, text: &str, wav: &Wav) -> Result<String> {
+    let recognized;
+    let text = if text.is_empty() {
+        recognized = asr::transcribe(lang, wav)?;
+        ensure!(!recognized.is_empty(), "TinyASR: no speech detected");
+        &recognized
+    } else {
+        text
+    };
     exclusive(|base| {
         ensure!(
             !name.is_empty()

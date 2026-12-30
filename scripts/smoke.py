@@ -53,6 +53,14 @@ with tempfile.TemporaryDirectory() as data:
     req = dict(input=text, model="tts-1", voice="wei")
     with server(env):
         request("/api/voices", status=401, auth=False)
+        catalog = json.loads(request("/v1/models"))["data"]
+        assert {item["id"] for item in catalog} >= {"neutts-mini-1", "tinyasr"}
+        request("/api/asr/models", dict(language="zh"), status=401, auth=False)
+        pack = json.loads(request("/api/asr/models", dict(language="zh")))[0]
+        assert pack["status"] == "Missing" and not (models / "asr").exists()
+        request("/api/asr/models", dict(language="unknown"), status=400)
+        helper = pathlib.Path(data) / "runtime" / ("neko-tinyasr.exe" if os.name == "nt" else "neko-tinyasr")
+        subprocess.run([helper, "--version"], check=True, timeout=10)
         assert b"getUserMedia" in request("/app.js")
         assert all(
             f["status"] == "Valid"

@@ -84,7 +84,10 @@ function App() {
     lan = signal(false),
     key = signal(""),
     running = signal(false);
-  const source = signal("ms"),
+  const autoText = signal(false),
+    asrLanguage = signal(t("zh", "en")),
+    asrReport = signal(""),
+    source = signal("ms"),
     japanese = signal(false),
     report = signal(""),
     status = signal(""),
@@ -140,7 +143,11 @@ function App() {
         );
         try {
           const id = name();
-          const msg = await Studio.capture(id, language(), transcript());
+          const msg = await Studio.capture(
+            id,
+            language(),
+            autoText() ? "" : transcript(),
+          );
           await refresh();
           voice.set(id);
           return msg;
@@ -150,34 +157,41 @@ function App() {
       },
     );
   }
-  function models(action: string) {
-    return task(t("正在校验模型…", "Checking models…"), async () => {
-      const timer = setInterval(() => {
-        const p = Studio.progress();
-        if (p) status.set(p);
-      }, 300);
-      try {
-        const files: Asset[] = JSON.parse(
-          await Studio.models(action, japanese()),
-        );
-        report.set(
-          files
-            .map(
-              (f) =>
-                `${f.name}   ·   ${(f.bytes / 1048576).toFixed(1)} MB   ·   ${f.status}`,
-            )
-            .join("\n"),
-        );
-        return files.every((f) => f.status === "Valid")
-          ? t("SHA-256 校验通过", "SHA-256 verified")
-          : t(
-              "发现缺失或损坏文件，请下载修复",
-              "Missing or corrupt files. Download to repair.",
-            );
-      } finally {
-        clearInterval(timer);
-      }
-    });
+  function models(action: string, asr = false) {
+    return task(
+      action === "check"
+        ? t("正在校验模型…", "Checking models…")
+        : t("正在下载模型…", "Downloading model…"),
+      async () => {
+        const timer = setInterval(() => {
+          const p = Studio.progress();
+          if (p) status.set(p);
+        }, 300);
+        try {
+          const files: Asset[] = JSON.parse(
+            asr
+              ? await Studio.recognition(asrLanguage(), action !== "check")
+              : await Studio.models(action, japanese()),
+          );
+          (asr ? asrReport : report).set(
+            files
+              .map(
+                (f) =>
+                  `${f.name}   ·   ${(f.bytes / 1048576).toFixed(1)} MB   ·   ${f.status}`,
+              )
+              .join("\n"),
+          );
+          return files.every((f) => f.status === "Valid")
+            ? t("SHA-256 校验通过", "SHA-256 verified")
+            : t(
+                "发现缺失或损坏文件，请下载修复",
+                "Missing or corrupt files. Download to repair.",
+              );
+        } finally {
+          clearInterval(timer);
+        }
+      },
+    );
   }
   function save() {
     return task(t("选择保存位置…", "Choose destination…"), async () => {
@@ -334,7 +348,16 @@ function App() {
                 onChange={({ value }) => value && language.set(value)}
               />
             </Field>
-            <Field>
+            <Switch
+              checked={autoText()}
+              onChange={({ checked }) => autoText.set(checked)}
+            >
+              {t(
+                "TinyASR 自动识别原文 · 需先下载对应语言包",
+                "Auto-transcribe with TinyASR · install the language pack first",
+              )}
+            </Switch>
+            <Field disabled={autoText()}>
               <FieldLabel>
                 <Text class="text-foreground">
                   {t(
@@ -355,13 +378,23 @@ function App() {
               </FieldDescription>
             </Field>
             <Button
-              disabled={busy() || !name().trim() || !transcript().trim()}
+              disabled={
+                busy() ||
+                !name().trim() ||
+                (!autoText() && !transcript().trim())
+              }
               onPress={capture}
             >
               {t("开始录音 · 5 秒", "Record for 5 seconds")}
             </Button>
           </TabsContent>
           <TabsContent value="models" class="gap-5">
+            <Text class="text-foreground">
+              {t(
+                "语音合成 · NeuTTS Mini 1",
+                "Speech synthesis · NeuTTS Mini 1",
+              )}
+            </Text>
             <Field>
               <FieldLabel>
                 <Text class="text-foreground">
@@ -411,10 +444,62 @@ function App() {
               </Button>
             </View>
             <Text class="text-foreground">{report()}</Text>
+            <Field disabled={busy()}>
+              <FieldLabel>
+                <Text class="text-foreground">
+                  {t("语音识别 · TinyASR", "Speech recognition · TinyASR")}
+                </Text>
+              </FieldLabel>
+              <Select
+                items={[
+                  { title: "中文 · zh", value: "zh" },
+                  {
+                    title: "English / Español / Italiano / Português",
+                    value: "en",
+                  },
+                  { title: "日本語", value: "ja" },
+                  { title: "한국어", value: "ko" },
+                  { title: "Français / Deutsch", value: "fr" },
+                  { title: "粤语 · yue", value: "yue" },
+                ]}
+                value={asrLanguage()}
+                onChange={({ value }) => {
+                  if (value) {
+                    asrLanguage.set(value);
+                    asrReport.set("");
+                  }
+                }}
+              />
+              <FieldDescription>
+                {t(
+                  "按需从 GitHub 下载，识别在本机完成。",
+                  "Download optional packs from GitHub. Recognition runs locally.",
+                )}
+              </FieldDescription>
+            </Field>
+            <View class="flex-row gap-3">
+              <Button
+                disabled={busy()}
+                onPress={() => models("download", true)}
+              >
+                {t("下载语言包", "Install pack")}
+              </Button>
+              <Button
+                disabled={busy()}
+                variant="outline"
+                onPress={() => models("check", true)}
+              >
+                {t("校验语言包", "Verify pack")}
+              </Button>
+            </View>
+            <Text class="text-foreground">{asrReport()}</Text>
           </TabsContent>
           <TabsContent value="api" class="gap-5">
             <Text class="text-foreground">
               POST /v1/audio/speech · MP3 / WAV / PCM
+            </Text>
+            <Text class="text-foreground">
+              POST /v1/audio/transcriptions · TinyASR · WAV
             </Text>
             <Field disabled={running()}>
               <FieldLabel>

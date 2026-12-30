@@ -138,6 +138,10 @@ impl Studio {
     pub async fn models(source: String, japanese: bool) -> Result<String, String> {
         work(move || Ok(engine::models(&source, japanese)?.to_string())).await
     }
+    /// Install or verify one independent speech recognition pack.
+    pub async fn recognition(language: String, download: bool) -> Result<String, String> {
+        work(move || Ok(engine::asr::models(&language, download)?.to_string())).await
+    }
     /// Download status.
     pub fn progress() -> String {
         engine::progress()

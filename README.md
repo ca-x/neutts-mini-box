@@ -75,6 +75,22 @@ curl http://localhost:8787/v1/audio/speech \
 
 `GET /v1/models`、`GET /api/voices` 返回可用模型与音色。`POST /v1/audio/speech` 支持 `mp3`（默认）、`wav`、`pcm`（24 kHz mono s16le），最多 4096 字符，`speed` 仅 1。`tts-1`、`tts-1-hd`、`gpt-4o-mini-tts` 是本地模型别名，不提供 OpenAI 原版音色或云端模型。非流式响应。推理、校验、下载和注册互斥，忙时返回 429，请退避重试。客户端超时不代表操作已取消。
 
+### TinyASR 离线识别
+
+「模型管理」将 **NeuTTS 语音合成** 和 **TinyASR 语音识别** 分开。识别语言包不随程序分发。选择语言包后点击「下载语言包」，从固定版本 GitHub 下载 `.tzf.gz`；压缩包和解压文件均校验长度与 SHA-256，校验通过后才替换 `models/asr/<包名>.tzf`。下载中断后再次点击可续传。离线时可按[清单](engine/src/tinyasr.json)将 `<包名>.tzf.gz` 放入该目录，再点击下载以优先校验并解压本地包；请移除损坏的离线包后再联网修复。合成不依赖这些语言包。
+
+- 支持中文 `zh`（默认简体，也可用 `zh-Hant`）、粤语 `yue`、日语 `ja`、韩语 `ko`、英西意葡 `en/es/it/pt`、法德 `fr/de`。同组语言共享一个包。
+- 制作音色时可勾选 **TinyASR 自动识别原文**，按录音语言选择已安装的包，同一段录音转写后直接用于编码。不会自动下载或发送至第三方。需要精准逐字原文时建议关闭自动识别，手动填写。粤语仅用于转写，不增加合成语言。
+- `GET /v1/models` 列出 `neutts-mini-1` 和 `tinyasr` 两个引擎，不表示语言包已经安装。`POST /api/asr/models` 传 `{"language":"zh"}` 校验，增加 `"download":true` 下载或修复。识别与语言包管理使用独立任务锁，下载期间其他客户端仍能合成。
+
+```sh
+curl http://localhost:8787/v1/audio/transcriptions \
+  -H "Authorization: Bearer $NEUTTS_API_KEY" \
+  -F model=tinyasr -F language=zh -F file=@speech.wav -F response_format=json
+```
+
+仅支持非流式 WAV（最长 60 秒，请求总计不超过 12 MiB），自动混为单声道并转换为 16 kHz。返回 `{"text":"…"}` 或 `response_format=text` 纯文本。暂不支持 prompt、字幕、实时识别或翻译。
+
 ## 开发与发布
 
 安装 Rust stable、NSH 0.11.1、protoc、Python 3.12（打包工具）及系统开发库，详见 `.github/workflows/binaries.yml`。Web 源文件为 `web/app.ts`，修改后用 `npx -p typescript@7.1.2 tsc -p web` 更新内嵌的 `app.js`。
@@ -94,4 +110,4 @@ nsh check && nsh test && nsh run
 
 ## 许可
 
-项目代码 MIT。模型和运行时由 Neuphonic 提供，适用 [NeuTTS Open License 1.1](licenses/neutts-mini-1/LICENSE)，并非 MIT。年收入达到 100 万美元的商业使用应先联系权利人确认授权，注意输出使用限制。[模型第三方声明](licenses/neutts-mini-1/THIRD_PARTY_NOTICES.md)；运行时声明及音色来源见解包后的 `licenses/runtime/`、`runtime/voices/VOICES.md`。MP3 采用 [shine-rs 0.1.6](https://crates.io/crates/shine-rs/0.1.6)（[LGPL 2.0](licenses/shine-rs.txt)），可下载相应版本源码，通过 Cargo patch 替换库，按上述步骤重新链接。
+主程序代码 MIT。独立命令行程序 [neko-tinyasr](tinyasr-cli/) 为 GPL-3.0-or-later，通过标准输入输出通信，不链接到主程序。构建 bundle 时单独编译，并附带源码、Cargo.lock、许可证、Silero VAD 声明及语言包附加许可，见 `licenses/tinyasr-cli/`。无 bundle 开发模式可用 `NEUTTS_TINYASR` 指定受信任的 CLI 绝对路径。模型和运行时由 Neuphonic 提供，适用 [NeuTTS Open License 1.1](licenses/neutts-mini-1/LICENSE)，并非 MIT。年收入达到 100 万美元的商业使用应先联系权利人确认授权，注意输出使用限制。[模型第三方声明](licenses/neutts-mini-1/THIRD_PARTY_NOTICES.md)；运行时声明及音色来源见解包后的 `licenses/runtime/`、`runtime/voices/VOICES.md`。MP3 采用 [shine-rs 0.1.6](https://crates.io/crates/shine-rs/0.1.6)（[LGPL 2.0](licenses/shine-rs.txt)），可下载相应版本源码，通过 Cargo patch 替换库，按上述步骤重新链接。
