@@ -3,7 +3,7 @@
   "packages": [
     {
       "name": "netts-mini-box-native",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "path": "ext/netts-mini-box-native",
       "module": "netts-mini-box-native"
     },

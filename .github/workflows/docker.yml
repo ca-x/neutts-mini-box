@@ -30,7 +30,7 @@ jobs:
             docker rm -f box
           done
           diff 1.stat 2.stat
-      - uses: docker/login-action@v3
+      - uses: docker/login-action@v4
         with:
           registry: ghcr.io
           username: ${{ github.actor }}

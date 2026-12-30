@@ -111,7 +111,10 @@ function App() {
       "On-device inference · No cloud required",
     );
   }
-  void task(t("正在载入音色…", "Loading voices…"), refresh);
+  setTimeout(
+    () => void task(t("正在载入音色…", "Loading voices…"), refresh),
+    0,
+  );
   function generate() {
     return task(t("正在合成…", "Generating…"), async () => {
       Studio.stop();
@@ -247,7 +250,9 @@ function App() {
           </TabsList>
           <TabsContent value="speech" class="gap-5">
             <Field>
-              <FieldLabel>{t("朗读音色", "Voice")}</FieldLabel>
+              <FieldLabel>
+                <Text class="text-foreground">{t("朗读音色", "Voice")}</Text>
+              </FieldLabel>
               <Select
                 items={voices().map((v) => ({
                   value: v.name,
@@ -258,7 +263,9 @@ function App() {
               />
             </Field>
             <Field>
-              <FieldLabel>{t("朗读文本", "Script")}</FieldLabel>
+              <FieldLabel>
+                <Text class="text-foreground">{t("朗读文本", "Script")}</Text>
+              </FieldLabel>
               <Textarea
                 class="h-44"
                 value={text()}
@@ -298,7 +305,11 @@ function App() {
           </TabsContent>
           <TabsContent value="voices" class="gap-5">
             <Field>
-              <FieldLabel>{t("音色名称", "Voice name")}</FieldLabel>
+              <FieldLabel>
+                <Text class="text-foreground">
+                  {t("音色名称", "Voice name")}
+                </Text>
+              </FieldLabel>
               <Input
                 placeholder={t("例如 reader_01", "e.g. reader_01")}
                 value={name()}
@@ -312,7 +323,11 @@ function App() {
               </FieldDescription>
             </Field>
             <Field>
-              <FieldLabel>{t("录音语言", "Recording language")}</FieldLabel>
+              <FieldLabel>
+                <Text class="text-foreground">
+                  {t("录音语言", "Recording language")}
+                </Text>
+              </FieldLabel>
               <Select
                 items={languages}
                 value={language()}
@@ -321,10 +336,12 @@ function App() {
             </Field>
             <Field>
               <FieldLabel>
-                {t(
-                  "请在安静环境中朗读以下原文",
-                  "Read the transcript in a quiet place",
-                )}
+                <Text class="text-foreground">
+                  {t(
+                    "请在安静环境中朗读以下原文",
+                    "Read the transcript in a quiet place",
+                  )}
+                </Text>
               </FieldLabel>
               <Textarea
                 value={transcript()}
@@ -346,7 +363,11 @@ function App() {
           </TabsContent>
           <TabsContent value="models" class="gap-5">
             <Field>
-              <FieldLabel>{t("下载来源", "Download source")}</FieldLabel>
+              <FieldLabel>
+                <Text class="text-foreground">
+                  {t("下载来源", "Download source")}
+                </Text>
+              </FieldLabel>
               <Select
                 items={[
                   {
@@ -396,7 +417,9 @@ function App() {
               POST /v1/audio/speech · MP3 / WAV / PCM
             </Text>
             <Field disabled={running()}>
-              <FieldLabel>{t("监听端口", "Port")}</FieldLabel>
+              <FieldLabel>
+                <Text class="text-foreground">{t("监听端口", "Port")}</Text>
+              </FieldLabel>
               <Input value={port()} onChange={({ value }) => port.set(value)} />
             </Field>
             <Switch
@@ -407,7 +430,9 @@ function App() {
               {t("允许局域网访问", "Allow network access")}
             </Switch>
             <Field disabled={running()}>
-              <FieldLabel>API Key</FieldLabel>
+              <FieldLabel>
+                <Text class="text-foreground">API Key</Text>
+              </FieldLabel>
               <Input
                 masked
                 value={key()}

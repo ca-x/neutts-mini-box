@@ -6,6 +6,7 @@ test("Studio tools", async () => {
     height: 680,
   });
   expect(app.texts()).toContain("合成并播放");
+  await app.waitFor("本地推理 · 不依赖云端服务");
   await app.press("制作音色");
   expect(app.texts()).toContain("开始录音 · 5 秒");
   await app.press("模型管理");

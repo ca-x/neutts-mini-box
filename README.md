@@ -12,6 +12,15 @@
 
 安装包和服务器都内含官方 NeuTTS 2.0.1 原生运行时、内置音色、Q8_0 主模型、解码器和 Voice Encoder。首次运行解包到可写目录，无需 Python、独显或联网。单文件分发不是全静态二进制：仍依赖系统 ABI，x64 CPU 需要 AVX2、FMA、F16C。macOS 为 ad hoc 签名，Windows 未做商业代码签名，请核对 SHA256SUMS。
 
+## 界面预览
+
+桌面和手机浏览器中的同一套 Web 工作室。点击图片查看原图。
+
+| 平台 | 合成与播放 | 制作音色（深色） | 模型校验 |
+|---|---|---|---|
+| 电脑 | [![电脑 · 语音合成](screenshots/pc-speech.png)](screenshots/pc-speech.png) | [![电脑 · 制作音色](screenshots/pc-studio.png)](screenshots/pc-studio.png) | [![电脑 · 模型管理](screenshots/pc-models.png)](screenshots/pc-models.png) |
+| 手机 | [![手机 · 语音合成](screenshots/mobile-speech.png)](screenshots/mobile-speech.png) | [![手机 · 制作音色](screenshots/mobile-studio.png)](screenshots/mobile-studio.png) | [![手机 · 模型管理](screenshots/mobile-models.png)](screenshots/mobile-models.png) |
+
 ## 合成和制作音色
 
 - **直接使用**：选 `wei` 朗读中文，`amelia` 朗读英语。输入与音色语言匹配的文本，点击「合成并播放」，可重播、停止、保存 WAV。日语需先下载词典。
@@ -49,7 +58,7 @@ docker run -d --name netts -p 127.0.0.1:8787:8787 -e NETTS_API_KEY \
   -v netts-mini-box-data:/data ghcr.io/ca-x/netts-mini-box:latest
 ```
 
-以上二选一。也可用 `:v0.1.0` 固定镜像。**整个 `/data` 挂命名卷** `netts-mini-box-data`，包括 `/data/models` 和 `/data/voices`。容器以 UID/GID 10001 运行，使用宿主机绑定目录时要预先授予读写权限。更新：`docker compose pull && docker compose up -d`。不要使用 `down -v` 或删除卷。只在首次缺失时写入内置权重；重建不覆盖已有模型，额外词典也保留。运行时与许可证从受信任的二进制重新释放。
+以上二选一。也可用 `:v0.1.1` 固定镜像。**整个 `/data` 挂命名卷** `netts-mini-box-data`，包括 `/data/models` 和 `/data/voices`。容器以 UID/GID 10001 运行，使用宿主机绑定目录时要预先授予读写权限。更新：`docker compose pull && docker compose up -d`。不要使用 `down -v` 或删除卷。只在首次缺失时写入内置权重；重建不覆盖已有模型，额外词典也保留。运行时与许可证从受信任的二进制重新释放。
 
 **数据和恢复**：只允许单个进程写同一数据目录，使用支持文件锁和原子重命名的本地磁盘。不要在运行中改文件。模型可重新下载，`voices/registry.json` 与其引用的 `.mtv` 是用户资产。停止实例后备份整个目录并加密，恢复到相同绝对路径（注册表使用绝对路径）。音色先编码再发布注册表，异常退出可能遗留未引用文件；重试前检查音色列表，不要覆盖同名音色。启动后校验模型并试听。工具不提供断电零丢失保证。
 
