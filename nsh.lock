@@ -3,7 +3,7 @@
   "packages": [
     {
       "name": "neutts-mini-box-native",
-      "version": "0.1.2",
+      "version": "0.2.0",
       "path": "ext/neutts-mini-box-native",
       "module": "neutts-mini-box-native"
     },

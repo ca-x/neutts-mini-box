@@ -1237,7 +1237,7 @@ dependencies = [
 
 [[package]]
 name = "neutts-engine"
-version = "0.1.2"
+version = "0.2.0"
 dependencies = [
  "anyhow",
  "axum",
@@ -1268,7 +1268,7 @@ dependencies = [
 
 [[package]]
 name = "neutts-mini-box-native"
-version = "0.1.2"
+version = "0.2.0"
 dependencies = [
  "anyhow",
  "neutts-engine",

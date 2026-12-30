@@ -60,7 +60,7 @@ docker run -d --name neutts -p 127.0.0.1:8787:8787 -e NEUTTS_API_KEY \
   -v neutts-mini-box-data:/data ghcr.io/ca-x/neutts-mini-box:latest
 ```
 
-以上二选一。也可用 `:v0.1.2` 固定镜像。**整个 `/data` 挂命名卷** `neutts-mini-box-data`，包括 `/data/models` 和 `/data/voices`。容器以 UID/GID 10001 运行，使用宿主机绑定目录时要预先授予读写权限。更新：`docker compose pull && docker compose up -d`。不要使用 `down -v` 或删除卷。只在首次缺失时写入内置权重；重建不覆盖已有模型，额外词典也保留。运行时与许可证从受信任的二进制重新释放。
+以上二选一。也可用 `:v0.2.0` 固定镜像。**整个 `/data` 挂命名卷** `neutts-mini-box-data`，包括 `/data/models` 和 `/data/voices`。容器以 UID/GID 10001 运行，使用宿主机绑定目录时要预先授予读写权限。更新：`docker compose pull && docker compose up -d`。不要使用 `down -v` 或删除卷。只在首次缺失时写入内置权重；重建不覆盖已有模型，额外词典也保留。运行时与许可证从受信任的二进制重新释放。
 
 **数据和恢复**：只允许单个进程写同一数据目录，使用支持文件锁和原子重命名的本地磁盘。不要在运行中改文件。模型可重新下载，`voices/registry.json` 与其引用的 `.mtv` 是用户资产。停止实例后备份整个目录并加密，恢复到相同绝对路径（注册表使用绝对路径）。音色先编码再发布注册表，异常退出可能遗留未引用文件；重试前检查音色列表，不要覆盖同名音色。启动后校验模型并试听。工具不提供断电零丢失保证。
 

@@ -2,7 +2,7 @@
   "name": "neutts-mini-box",
   "id": "io.github.ca-x.neuttsminibox",
   "theme": "theme.json",
-  "version": "0.1.2",
+  "version": "0.2.0",
   "build": 3,
   "dependencies": {
     "nsh-ui": "=0.2.0",
