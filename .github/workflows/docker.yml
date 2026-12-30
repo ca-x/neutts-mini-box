@@ -9,22 +9,22 @@ jobs:
   image:
     runs-on: ubuntu-24.04
     env:
-      IMAGE: ghcr.io/ca-x/netts-mini-box
+      IMAGE: ghcr.io/ca-x/neutts-mini-box
     steps:
       - uses: actions/checkout@v6
       - uses: dtolnay/rust-toolchain@stable
       - uses: actions/setup-python@v6
         with: { python-version: '3.12' }
       - run: python scripts/prepare.py
-      - run: cargo build --locked --release --manifest-path engine/Cargo.toml --bin netts-server
-      - run: python scripts/smoke.py engine/target/release/netts-server
+      - run: cargo build --locked --release --manifest-path engine/Cargo.toml --bin neutts-server
+      - run: python scripts/smoke.py engine/target/release/neutts-server
       - name: Test image and persistent model volume
         run: |
           docker build -t "$IMAGE:$GITHUB_REF_NAME" .
-          export NETTS_API_KEY=$(openssl rand -hex 24)
+          export NEUTTS_API_KEY=$(openssl rand -hex 24)
           for attempt in 1 2; do
-            docker run -d --name box -v netts-test:/data -p 127.0.0.1:8787:8787 -e NETTS_API_KEY "$IMAGE:$GITHUB_REF_NAME"
-            curl --retry 8 --retry-all-errors -fsS -H "Authorization: Bearer $NETTS_API_KEY" localhost:8787/v1/audio/speech --json '{"model":"tts-1","voice":"wei","input":"你好","response_format":"wav"}' -o sample.wav || { docker logs box; exit 1; }
+            docker run -d --name box -v neutts-test:/data -p 127.0.0.1:8787:8787 -e NEUTTS_API_KEY "$IMAGE:$GITHUB_REF_NAME"
+            curl --retry 8 --retry-all-errors -fsS -H "Authorization: Bearer $NEUTTS_API_KEY" localhost:8787/v1/audio/speech --json '{"model":"tts-1","voice":"wei","input":"你好","response_format":"wav"}' -o sample.wav || { docker logs box; exit 1; }
             test "$(head -c4 sample.wav)" = RIFF
             docker exec box sh -c 'stat -c "%i %y" /data/models/*.gguf' > "$attempt.stat"
             docker rm -f box

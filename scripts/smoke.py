@@ -4,7 +4,7 @@ import base64, json, os, pathlib, subprocess, sys, tempfile, time, urllib.reques
 from contextlib import contextmanager
 
 addr = "127.0.0.1:18371"
-key = "test-only-netts-server"
+key = "test-only-neutts-server"
 
 
 def request(path, body=None, status=200, auth=True):
@@ -33,7 +33,7 @@ def server(env):
         for _ in range(150):
             assert p.poll() is None
             try:
-                assert b"Netts Mini Box" in request("/")
+                assert b"NeuTTS Mini Box" in request("/")
                 break
             except OSError:
                 time.sleep(0.2)
@@ -46,7 +46,7 @@ def server(env):
 
 
 with tempfile.TemporaryDirectory() as data:
-    env = dict(os.environ, NETTS_DATA=data, NETTS_BIND=addr, NETTS_API_KEY=key)
+    env = dict(os.environ, NEUTTS_DATA=data, NEUTTS_BIND=addr, NEUTTS_API_KEY=key)
     models = pathlib.Path(data) / "models"
     speech = "/v1/audio/speech"
     text = "欢迎来到声音工作室，今天是美好的一天。"
@@ -61,7 +61,7 @@ with tempfile.TemporaryDirectory() as data:
         assert (
             subprocess.run(
                 [sys.argv[1]],
-                env={**env, "NETTS_BIND": "127.0.0.1:0"},
+                env={**env, "NEUTTS_BIND": "127.0.0.1:0"},
                 timeout=15,
                 capture_output=True,
             ).returncode

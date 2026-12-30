@@ -23,11 +23,22 @@ fn root() -> Result<&'static Path> {
     if let Some(p) = ROOT.get() {
         return Ok(p);
     }
-    let base = std::env::var_os("NETTS_DATA")
+    let base = std::env::var_os("NEUTTS_DATA")
         .map(PathBuf::from)
-        .or_else(|| dirs::data_local_dir().map(|p| p.join("netts-mini-box")))
-        .context("Set NETTS_DATA")?;
-    ensure!(base.is_absolute(), "NETTS_DATA must be an absolute path");
+        .or_else(|| std::env::var_os("NETTS_DATA").map(PathBuf::from))
+        .or_else(|| {
+            dirs::data_local_dir().map(|p| {
+                let new = p.join("neutts-mini-box");
+                let old = p.join("netts-mini-box");
+                if !new.exists() && old.join("instance.lock").is_file() {
+                    old
+                } else {
+                    new
+                }
+            })
+        })
+        .context("Set NEUTTS_DATA")?;
+    ensure!(base.is_absolute(), "NEUTTS_DATA must be an absolute path");
     let mut dirs = fs::DirBuilder::new();
     #[cfg(unix)]
     {
@@ -68,8 +79,8 @@ fn exclusive<T>(f: impl FnOnce(&Path) -> Result<T>) -> Result<T> {
 fn runtime(base: &Path) -> Result<Runtime> {
     let dir = if ARCHIVE.is_empty() {
         PathBuf::from(
-            std::env::var_os("NETTS_RUNTIME")
-                .context("Set NETTS_RUNTIME or build with NETTS_BUNDLE")?,
+            std::env::var_os("NEUTTS_RUNTIME")
+                .context("Set NEUTTS_RUNTIME or build with NEUTTS_BUNDLE")?,
         )
     } else {
         base.join("runtime")

@@ -25,7 +25,7 @@ import {
 } from "nsh-ui";
 import { Icon } from "nsh-icon";
 import { AudioWaveform } from "nsh-icon-lucide";
-import { Studio } from "netts-mini-box-native";
+import { Studio } from "neutts-mini-box-native";
 
 interface Voice {
   name: string;
@@ -204,7 +204,7 @@ function App() {
         <View class="flex-row items-center gap-3">
           <Icon icon={AudioWaveform} size={32} class="text-primary" />
           <Text class="text-2xl font-semibold text-foreground">
-            Netts Mini Box
+            NeuTTS Mini Box
           </Text>
           <View class="flex-1" />
           <Select
@@ -469,7 +469,7 @@ function App() {
 mount(() => (
   <Window
     id="main"
-    title="Netts Mini Box"
+    title="NeuTTS Mini Box"
     defaultSize={{ width: 760, height: 680 }}
     minSize={{ width: 610, height: 520 }}
     restoreBounds

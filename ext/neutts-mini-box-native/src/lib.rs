@@ -1,5 +1,5 @@
 use anyhow::{Context, ensure};
-use netts_engine as engine;
+use neutts_engine as engine;
 use nsh_core::prelude::*;
 use rodio::{
     DeviceSinkBuilder,
@@ -11,7 +11,7 @@ use rodio::{
 };
 use std::sync::{Arc, Mutex};
 
-#[native_module("netts-mini-box-native")]
+#[native_module("neutts-mini-box-native")]
 fn native(registry: &mut Registry) {
     registry.module::<Studio>();
 }

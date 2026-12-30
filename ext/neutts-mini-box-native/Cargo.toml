@@ -1,6 +1,6 @@
 [package]
-name = "netts-mini-box-native"
-version = "0.1.1"
+name = "neutts-mini-box-native"
+version = "0.1.2"
 edition = "2024"
 publish = false
 
@@ -8,6 +8,6 @@ publish = false
 
 [dependencies]
 nsh-core = "0.11.1"
-netts-engine = {path="../../engine"}
+neutts-engine = {path="../../engine"}
 rodio = {version="0.23",default-features=false,features=["playback"]}
 anyhow = "1"

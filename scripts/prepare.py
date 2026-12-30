@@ -42,4 +42,4 @@ for part in ["backbone", "decoder", "voice-encoder"]:
 run([sys.executable, "scripts/bundle.py", "resources/wheel", str(models)])
 if "GITHUB_ENV" in os.environ:
     with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as f:
-        print("NETTS_BUNDLE=" + str(Path("bundle.tar").resolve()), file=f)
+        print("NEUTTS_BUNDLE=" + str(Path("bundle.tar").resolve()), file=f)

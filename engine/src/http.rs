@@ -218,7 +218,7 @@ pub fn start(addr: SocketAddr, key: String) -> Result<Shutdown> {
     let (tx, rx) = oneshot::channel();
     let rt = tokio::runtime::Runtime::new()?;
     std::thread::Builder::new()
-        .name("netts-api".into())
+        .name("neutts-api".into())
         .spawn(move || {
             if let Err(e) = rt.block_on(serve(listener, key, rx)) {
                 eprintln!("{e}")
@@ -230,7 +230,7 @@ pub async fn run(addr: SocketAddr, key: String) -> Result<()> {
     let listener = bind(addr, &key)?;
     let (_tx, rx) = oneshot::channel();
     super::voices()?;
-    eprintln!("Netts Mini Box http://{addr}");
+    eprintln!("NeuTTS Mini Box http://{addr}");
     serve(listener, key, rx).await
 }
 

@@ -430,8 +430,8 @@ dependencies = [
 ]
 
 [[package]]
-name = "netts-engine"
-version = "0.1.1"
+name = "neutts-engine"
+version = "0.1.2"
 dependencies = [
  "anyhow",
  "axum",

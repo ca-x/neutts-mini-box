@@ -1,15 +1,15 @@
 {
-  "name": "netts-mini-box",
-  "id": "io.github.ca-x.nettsminibox",
+  "name": "neutts-mini-box",
+  "id": "io.github.ca-x.neuttsminibox",
   "theme": "theme.json",
-  "version": "0.1.1",
-  "build": 2,
+  "version": "0.1.2",
+  "build": 3,
   "dependencies": {
     "nsh-ui": "=0.2.0",
     "nsh-icon": "=0.2.6",
     "nsh-icon-lucide": "=0.2.6",
-    "netts-mini-box-native": {
-      "path": "ext/netts-mini-box-native"
+    "neutts-mini-box-native": {
+      "path": "ext/neutts-mini-box-native"
     }
   },
   "capabilities": {

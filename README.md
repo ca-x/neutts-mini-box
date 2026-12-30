@@ -1,14 +1,14 @@
-# Netts Mini Box
+# NeuTTS Mini Box
 
-[下载发行版](https://github.com/ca-x/netts-mini-box/releases) · [Docker](https://github.com/ca-x/netts-mini-box/pkgs/container/netts-mini-box) · [Rust SDK](https://github.com/lib-x/neutts-mini-1-rs)
+[下载发行版](https://github.com/ca-x/neutts-mini-box/releases) · [Docker](https://github.com/ca-x/neutts-mini-box/pkgs/container/neutts-mini-box) · [Rust SDK](https://github.com/lib-x/neutts-mini-1-rs) · [懒猫微服](https://github.com/lazycat-contrib/neutts-mini-box)
 
 基于 NeuTTS Mini 1 的本地语音工作室。桌面 NSH / TypeScript，浏览器 TypeScript，Rust 共享推理、音色、下载和 HTTP 服务。支持简体中文和 English，浅色、深色、跟随系统。显示语言不决定朗读语言。
 
 | 平台 | 桌面安装包 | 内嵌 Web 单文件服务器 |
 |---|---|---|
-| Linux x64（Ubuntu 24.04，桌面需 GTK4、ALSA） | `.deb` | `netts-server-linux-x64` |
-| Windows x64 | `setup.exe` | `netts-server-windows-x64.exe` |
-| macOS Apple Silicon | `.dmg` | `netts-server-macos-arm64` |
+| Linux x64（Ubuntu 24.04，桌面需 GTK4、ALSA） | `.deb` | `neutts-server-linux-x64` |
+| Windows x64 | `setup.exe` | `neutts-server-windows-x64.exe` |
+| macOS Apple Silicon | `.dmg` | `neutts-server-macos-arm64` |
 
 安装包和服务器都内含官方 NeuTTS 2.0.1 原生运行时、内置音色、Q8_0 主模型、解码器和 Voice Encoder。首次运行解包到可写目录，无需 Python、独显或联网。单文件分发不是全静态二进制：仍依赖系统 ABI，x64 CPU 需要 AVX2、FMA、F16C。macOS 为 ad hoc 签名，Windows 未做商业代码签名，请核对 SHA256SUMS。
 
@@ -30,35 +30,37 @@
 
 ## 无界面服务器
 
-下载与系统对应的 `netts-server-*`。以 Linux 为例：
+下载与系统对应的 `neutts-server-*`。以 Linux 为例：
 
 ```sh
-chmod +x netts-server-linux-x64
-./netts-server-linux-x64
+chmod +x neutts-server-linux-x64
+./neutts-server-linux-x64
 ```
 
 打开 <http://localhost:8787>。桌面版默认不开启 HTTP；在「API 服务」中启动后提供同一套 Web 和 API。独立服务器支持：
 
 | 变量 | 默认值 / 说明 |
 |---|---|
-| `NETTS_BIND` | `127.0.0.1:8787`，非回环监听必须设至少 16 位密钥 |
-| `NETTS_API_KEY` | 本机可选，远程请使用随机强密钥。Web 页展开 API Key 输入，密钥不写入浏览器存储 |
-| `NETTS_DATA` | 可信、可写的绝对路径，默认平台本地应用数据目录下 `netts-mini-box`，Linux 为 `~/.local/share/netts-mini-box` |
+| `NEUTTS_BIND` | `127.0.0.1:8787`，非回环监听必须设至少 16 位密钥 |
+| `NEUTTS_API_KEY` | 本机可选，远程请使用随机强密钥。Web 页展开 API Key 输入，密钥不写入浏览器存储 |
+| `NEUTTS_DATA` | 可信、可写的绝对路径，默认平台本地应用数据目录下 `neutts-mini-box`，Linux 为 `~/.local/share/neutts-mini-box` |
 
 同一密钥可合成、添加音色、下载模型。只部署在可信网络；跨主机时用 HTTPS 反向代理、鉴权和限流，不要直接暴露 HTTP。使用不同数据目录运行多个实例。
 
 ## Docker / Compose（linux/amd64）
 
+**旧版升级**：先停止旧容器并备份卷，沿用原密钥。通过 `docker volume ls` 确认原卷名称，用 `NEUTTS_VOLUME` 指定 Compose 需要复用的卷，或在 `docker run` 中继续将原卷挂载到 `/data`。不要同时运行新旧实例。非容器版在新目录不存在时会复用原有数据目录。
+
 ```sh
-export NETTS_API_KEY="$(openssl rand -hex 32)"  # 保存到你的密钥管理器，重建时复用
-curl -fsSLO https://raw.githubusercontent.com/ca-x/netts-mini-box/main/compose.yaml
+export NEUTTS_API_KEY="$(openssl rand -hex 32)"  # 保存到你的密钥管理器，重建时复用
+curl -fsSLO https://raw.githubusercontent.com/ca-x/neutts-mini-box/main/compose.yaml
 docker compose up -d
 # 或者不用 Compose：
-docker run -d --name netts -p 127.0.0.1:8787:8787 -e NETTS_API_KEY \
-  -v netts-mini-box-data:/data ghcr.io/ca-x/netts-mini-box:latest
+docker run -d --name neutts -p 127.0.0.1:8787:8787 -e NEUTTS_API_KEY \
+  -v neutts-mini-box-data:/data ghcr.io/ca-x/neutts-mini-box:latest
 ```
 
-以上二选一。也可用 `:v0.1.1` 固定镜像。**整个 `/data` 挂命名卷** `netts-mini-box-data`，包括 `/data/models` 和 `/data/voices`。容器以 UID/GID 10001 运行，使用宿主机绑定目录时要预先授予读写权限。更新：`docker compose pull && docker compose up -d`。不要使用 `down -v` 或删除卷。只在首次缺失时写入内置权重；重建不覆盖已有模型，额外词典也保留。运行时与许可证从受信任的二进制重新释放。
+以上二选一。也可用 `:v0.1.2` 固定镜像。**整个 `/data` 挂命名卷** `neutts-mini-box-data`，包括 `/data/models` 和 `/data/voices`。容器以 UID/GID 10001 运行，使用宿主机绑定目录时要预先授予读写权限。更新：`docker compose pull && docker compose up -d`。不要使用 `down -v` 或删除卷。只在首次缺失时写入内置权重；重建不覆盖已有模型，额外词典也保留。运行时与许可证从受信任的二进制重新释放。
 
 **数据和恢复**：只允许单个进程写同一数据目录，使用支持文件锁和原子重命名的本地磁盘。不要在运行中改文件。模型可重新下载，`voices/registry.json` 与其引用的 `.mtv` 是用户资产。停止实例后备份整个目录并加密，恢复到相同绝对路径（注册表使用绝对路径）。音色先编码再发布注册表，异常退出可能遗留未引用文件；重试前检查音色列表，不要覆盖同名音色。启动后校验模型并试听。工具不提供断电零丢失保证。
 
@@ -66,7 +68,7 @@ docker run -d --name netts -p 127.0.0.1:8787:8787 -e NETTS_API_KEY \
 
 ```sh
 curl http://localhost:8787/v1/audio/speech \
-  -H "Authorization: Bearer $NETTS_API_KEY" \
+  -H "Authorization: Bearer $NEUTTS_API_KEY" \
   --json '{"model":"neutts-mini-1","voice":"wei","input":"欢迎使用本地语音合成。","response_format":"wav"}' \
   --output speech.wav
 ```
@@ -79,14 +81,14 @@ curl http://localhost:8787/v1/audio/speech \
 
 ```sh
 python scripts/prepare.py  # 下载并校验 wheel 与权重，生成 bundle.tar
-export NETTS_BUNDLE="$PWD/bundle.tar"
-cargo build --locked --release --manifest-path engine/Cargo.toml --bin netts-server
-python scripts/smoke.py engine/target/release/netts-server
-docker build -t netts-local .  # 使用上一步生成的 Linux amd64 二进制
+export NEUTTS_BUNDLE="$PWD/bundle.tar"
+cargo build --locked --release --manifest-path engine/Cargo.toml --bin neutts-server
+python scripts/smoke.py engine/target/release/neutts-server
+docker build -t neutts-local .  # 使用上一步生成的 Linux amd64 二进制
 nsh check && nsh test && nsh run
 ```
 
-开发时也可以不嵌入 `bundle.tar`，用 `NETTS_RUNTIME` 指定受信任的官方 `neutts` 目录绝对路径，`NETTS_DATA` 下 `models/` 放模型。不要从不可信目录加载原生代码。SDK 使用 `model-files` 配合 NSH 兼容的 ureq 3.5 传输层。
+开发时也可以不嵌入 `bundle.tar`，用 `NEUTTS_RUNTIME` 指定受信任的官方 `neutts` 目录绝对路径，`NEUTTS_DATA` 下 `models/` 放模型。不要从不可信目录加载原生代码。SDK 使用 `model-files` 配合 NSH 兼容的 ureq 3.5 传输层。
 
 只有推送 `v*` 标签触发 Actions：`Binaries` 在三个平台进行真实合成、音色注册、重启测试，成功打包后创建 GitHub Release；`Docker` 单独构建，重建容器并对比持久卷中文件的 inode 和时间戳，通过后推送 GHCR。普通 push 不触发。首次发布请检查 GitHub Packages 可见性。
 

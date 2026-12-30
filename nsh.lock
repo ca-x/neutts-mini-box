@@ -2,10 +2,10 @@
   "version": 2,
   "packages": [
     {
-      "name": "netts-mini-box-native",
-      "version": "0.1.1",
-      "path": "ext/netts-mini-box-native",
-      "module": "netts-mini-box-native"
+      "name": "neutts-mini-box-native",
+      "version": "0.1.2",
+      "path": "ext/neutts-mini-box-native",
+      "module": "neutts-mini-box-native"
     },
     {
       "name": "nsh-icon",

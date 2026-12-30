@@ -1,4 +1,4 @@
 fn main() -> anyhow::Result<()> {
-    println!("{}", netts_engine::models("ms", false)?);
+    println!("{}", neutts_engine::models("ms", false)?);
     Ok(())
 }

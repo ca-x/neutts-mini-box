@@ -1170,8 +1170,8 @@ dependencies = [
 ]
 
 [[package]]
-name = "netts-engine"
-version = "0.1.1"
+name = "neutts-engine"
+version = "0.1.2"
 dependencies = [
  "anyhow",
  "axum",
@@ -1188,16 +1188,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "netts-mini-box-native"
-version = "0.1.1"
-dependencies = [
- "anyhow",
- "netts-engine",
- "nsh-core",
- "rodio",
-]
-
-[[package]]
 name = "neutts-mini-1"
 version = "0.2.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1206,6 +1196,16 @@ dependencies = [
  "json",
  "libloading",
  "sha2",
+]
+
+[[package]]
+name = "neutts-mini-box-native"
+version = "0.1.2"
+dependencies = [
+ "anyhow",
+ "neutts-engine",
+ "nsh-core",
+ "rodio",
 ]
 
 [[package]]

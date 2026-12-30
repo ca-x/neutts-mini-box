@@ -13,7 +13,7 @@ function show(i: number) {
   tabs.forEach((tab, n) => tab.setAttribute("aria-pressed", String(n === i)));
   document.querySelectorAll("section").forEach((s, n) => (s.hidden = n !== i));
   byId("example").textContent =
-    `curl ${location.origin}/v1/audio/speech \\\n  -H "Authorization: Bearer $NETTS_API_KEY" \\\n  --json '${JSON.stringify({ model: "neutts-mini-1", voice: voice.value || "wei", input: "你好", response_format: "wav" })}' -o speech.wav`;
+    `curl ${location.origin}/v1/audio/speech \\\n  -H "Authorization: Bearer $NEUTTS_API_KEY" \\\n  --json '${JSON.stringify({ model: "neutts-mini-1", voice: voice.value || "wei", input: "你好", response_format: "wav" })}' -o speech.wav`;
 }
 tabs.forEach((tab, i) => (tab.onclick = () => show(i)));
 for (const code of [
