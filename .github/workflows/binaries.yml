@@ -1,0 +1,90 @@
+name: Binaries
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: read
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-24.04, target: linux, arch: x64 }
+          - { os: windows-2025, target: windows, arch: x64 }
+          - { os: macos-15, target: macos, arch: arm64 }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 120
+    env:
+      CARGO_PROFILE_RUNNER_LTO: 'off'
+      CARGO_PROFILE_RUNNER_CODEGEN_UNITS: 16
+      CARGO_PROFILE_RUNNER_OPT_LEVEL: 1
+      CARGO_BUILD_JOBS: 3
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v6
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/setup-python@v6
+        with: { python-version: '3.12' }
+      - uses: arduino/setup-protoc@v3
+        with: { repo-token: '${{ secrets.GITHUB_TOKEN }}' }
+      - if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libgtk-4-dev libasound2-dev libxdo-dev libayatana-appindicator3-dev
+      - run: python scripts/nsh.py
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - run: python scripts/prepare.py
+      - name: Build and verify standalone server
+        shell: bash
+        run: |
+          mkdir dist
+          cargo build --locked --release --manifest-path engine/Cargo.toml --bin netts-server
+          suffix=''
+          if [ "$RUNNER_OS" = Windows ]; then suffix=.exe; fi
+          exe="dist/netts-server-${{ matrix.target }}-${{ matrix.arch }}$suffix"
+          cp "engine/target/release/netts-server$suffix" "$exe"
+          python scripts/smoke.py "$exe"
+      - name: Build desktop
+        shell: bash
+        run: |
+          nsh --version
+          flags=()
+          if [ "$RUNNER_OS" = Linux ]; then flags+=(--format deb); fi
+          nsh package --icon icon.svg --target ${{ matrix.target }} -o packaged "${flags[@]}"
+      - if: runner.os == 'Linux'
+        run: find packaged -name '*.deb' -exec cp {} dist/netts-mini-box-linux-x64.deb \; && test -s dist/netts-mini-box-linux-x64.deb
+      - if: runner.os == 'macOS'
+        run: |
+          mkdir dmg
+          cp -R "$(find packaged -name '*.app' -type d | head -1)" 'dmg/Netts Mini Box.app'
+          app='dmg/Netts Mini Box.app'
+          plutil -replace NSMicrophoneUsageDescription -string 'Record five seconds to create your local voice.' "$app/Contents/Info.plist"
+          codesign --force --deep --sign - "$app"
+          ln -s /Applications dmg/Applications
+          hdiutil create -volname 'Netts Mini Box' -srcfolder dmg -format UDZO dist/netts-mini-box-macos-arm64.dmg
+      - if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $exe = Get-ChildItem packaged -Recurse -Filter '*.exe' | Sort-Object Length -Descending | Select-Object -First 1
+          if (!$exe) { throw 'Missing desktop runner' }
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" "/DVersion=$($env:GITHUB_REF_NAME.Substring(1))" "/DStage=$($exe.DirectoryName)" "/DRunner=$($exe.Name)" scripts/install.iss
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.target }}
+          path: dist/*
+          if-no-files-found: error
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v5
+        with: { path: dist, merge-multiple: true }
+      - run: |
+          cd dist
+          test "$(ls netts-* | wc -l)" = 6
+          sha256sum netts-* > SHA256SUMS
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --title "Netts Mini Box $GITHUB_REF_NAME" --generate-notes --notes 'Desktop installers + standalone Web/API servers. Includes NeuTTS Open License v1.1 components. See README and licenses before use.' *
+        env:
+          GH_TOKEN: ${{ github.token }}

@@ -1,0 +1,19 @@
+{
+  "cssVars": {
+    "theme": {},
+    "light": {
+      "primary": "#006B67",
+      "primary-foreground": "#FFFFFF",
+      "ring": "#00827B",
+      "background": "#F7F9FA",
+      "foreground": "#18262C"
+    },
+    "dark": {
+      "primary": "#67DED1",
+      "primary-foreground": "#062F31",
+      "ring": "#67DED1",
+      "background": "#15191D",
+      "foreground": "#ECF1F2"
+    }
+  }
+}

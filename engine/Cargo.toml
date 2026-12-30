@@ -1,0 +1,19 @@
+[package]
+name = "netts-engine"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+anyhow = "1"
+axum = "0.8"
+tokio = { version="1", features=["rt-multi-thread","net","sync","macros"] }
+serde = {version="1",features=["derive"]}
+serde_json = "1"
+neutts-mini-1 = {version="=0.2.0",features=["model-files"]}
+shine-rs = "0.1.6"
+tempfile = "3"
+tar = "0.4"
+dirs = "6"
+ureq = {version="~3.5.2",default-features=false,features=["rustls"]}
+base64 = "0.22"

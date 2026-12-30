@@ -1,0 +1,9 @@
+FROM ubuntu:24.04
+LABEL org.opencontainers.image.source="https://github.com/ca-x/netts-mini-box"
+RUN apt-get update && apt-get install -y --no-install-recommends libstdc++6 ca-certificates && rm -rf /var/lib/apt/lists/* && install -d -o 10001 -g 10001 /data
+COPY --chmod=755 engine/target/release/netts-server /usr/local/bin/netts-server
+ENV NETTS_BIND=0.0.0.0:8787 NETTS_DATA=/data
+VOLUME ["/data"]
+USER 10001:10001
+EXPOSE 8787
+ENTRYPOINT ["/usr/local/bin/netts-server"]

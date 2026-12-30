@@ -1,0 +1,18 @@
+{
+  "name": "netts-mini-box",
+  "id": "io.github.ca-x.nettsminibox",
+  "theme": "theme.json",
+  "version": "0.1.0",
+  "build": 1,
+  "dependencies": {
+    "nsh-ui": "=0.2.0",
+    "nsh-icon": "=0.2.6",
+    "nsh-icon-lucide": "=0.2.6",
+    "netts-mini-box-native": {
+      "path": "ext/netts-mini-box-native"
+    }
+  },
+  "capabilities": {
+    "picker": true
+  }
+}

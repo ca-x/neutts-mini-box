@@ -1,0 +1,12 @@
+services:
+  netts:
+    image: ghcr.io/ca-x/netts-mini-box:latest
+    restart: unless-stopped
+    ports: ['127.0.0.1:8787:8787']
+    environment:
+      NETTS_API_KEY: ${NETTS_API_KEY:?Set a strong API key of 16 or more characters}
+      HF_TOKEN: ${HF_TOKEN:-}
+    volumes: [netts-data:/data]
+volumes:
+  netts-data:
+    name: netts-mini-box-data

@@ -1,0 +1,10 @@
+.nsh/
+target/
+/bundle.tar
+/resources/
+
+.env
+__pycache__/
+/dist/
+/packaged/
+**/target
